@@ -1,0 +1,4 @@
+include README.md LICENSE CITATION.cff
+recursive-include src/cardiac_index/data *.json
+recursive-include examples *.py
+recursive-include tests *.py

@@ -1,0 +1,273 @@
+# Condition map for the cardiac-index benchmark (v1, 2026-09-25).
+# Matching is on Tier S protocol_element events: `re` = regex (fullmatch) on label_a; optional `ct` = regex on
+# challenge_type; optional `phase` = regex on phase_b. Events without an offset end at the next event's onset.
+# calib:  the person's resting baseline used for calibration (split into two halves for cross-fitting).
+# rest:   extra resting spans that are negatives only (never used for calibration).
+# conds:  labelled spans; construct in {stress, load, physical, emotion, breathing, anticipation, recovery, other};
+#         level = designed ordinal intensity within the construct (rest = 0); null = not graded.
+# unit:   calibration unit (session = baseline of the same session; participant = any session of the person).
+# fallback: participant = a session without a baseline borrows the participant's first baseline (flagged).
+# primary: construct(s) this corpus contributes to the main benchmark. order_confound: documented fixed order.
+# no_rest: the protocol has no resting baseline (KB) -> reported in the supplement, not in the headline detection set.
+# short_baseline: the resting baseline is < 120 s, below the index's calibration requirement at 60-s windows (baseline
+#   sweep, reports/benchmark/calib_sweep_W60.md) -> supplement (evaluated at 30-s windows with a 60-90 s calibration).
+
+WESAD:
+  unit: session
+  fallback: participant
+  calib: {re: baseline}
+  conds:
+    - {re: stress, construct: stress, level: 1}
+    - {re: amusement, construct: emotion, level: 1}
+    - {re: "meditation_[12]", construct: recovery}
+    - {re: rest_post_stress, construct: recovery}
+  primary: [stress]
+
+StressID:
+  unit: participant
+  short_baseline: true      # 60-s resting baseline (KB)
+  calib: {re: Baseline}
+  rest: [{re: Relax}]
+  conds:
+    - {re: Counting1, construct: stress, level: 1}
+    - {re: Counting2, construct: stress, level: 2}
+    - {re: Counting3, construct: stress, level: 3}
+    - {re: Math, construct: stress, level: null}
+    - {re: Stroop, construct: stress, level: null}
+    - {re: Speaking, construct: stress, level: null}
+    - {re: Reading, construct: other}
+    - {re: "Video[12]", construct: emotion}
+    - {re: Breathing, construct: breathing}
+  primary: [stress]
+
+VerBIO:
+  unit: session
+  fallback: participant
+  calib: {re: RELAX}
+  conds:
+    - {re: PREP, construct: anticipation, level: 1}
+    - {re: PPT, construct: stress, level: 1}
+  primary: [stress]
+
+Stress-Predict:
+  unit: session
+  fallback: participant
+  calib: {re: "Relax/Baseline"}
+  conds:
+    - {re: "Stroop Test", construct: stress, level: null}
+    - {re: Interview, construct: stress, level: null}
+    - {re: Hyperventilation, construct: breathing}
+    - {re: "Relax#[123]", construct: recovery}
+  primary: [stress]
+
+VitaStress:
+  unit: session
+  fallback: participant
+  calib: {re: Baseline}
+  conds:
+    - {re: "Public Speaking", construct: stress, level: null}
+    - {re: "Public Speaking: Preparation|Public-Preparation:", construct: anticipation}
+    - {re: Cognitive, construct: stress, level: null}
+    - {re: Physical, construct: physical}
+    - {re: "Rest|Debriefing/Recovery", construct: recovery}
+  primary: [stress]
+
+WDDFIS:
+  unit: session
+  fallback: participant
+  calib: {re: Baseline}
+  conds:
+    - {re: TMCT, construct: stress, level: null}
+    - {re: "Real Opinion|Opposite Opinion", construct: stress, level: null}
+    - {re: Subtract, construct: stress, level: null}
+    - {re: Stroop, construct: stress, level: null}
+    - {re: "Sprint [1-4]", construct: physical}
+    - {re: "[0-9/]+ rpm", construct: physical}
+    - {re: "First Rest|Second Rest|Cooldown.*|Still Rest", construct: recovery}   # Still Rest follows exercise (KB)
+  primary: [stress]
+
+K-EmoCon:
+  unit: session
+  fallback: participant
+  short_baseline: true      # 90-s resting baseline (KB)
+  calib: {re: baseline}
+  conds:
+    - {re: debate_preparation, construct: anticipation}
+    - {re: debate, construct: stress, level: null}
+  primary: [stress]
+
+SWELL:
+  unit: session
+  fallback: participant
+  calib: {re: neutral}         # KB: neutral = ACTIVE desk work, fixed first; no resting baseline exists
+  no_rest: true
+  conds:
+    - {re: email_interruptions, construct: stress, level: 1}
+    - {re: time_pressure, construct: stress, level: 2}
+  primary: [stress]
+
+AffectiveROAD:
+  unit: session
+  fallback: participant
+  calib: {re: rest}
+  conds:
+    - {re: "driving/highway", construct: stress, level: 1}
+    - {re: "driving/z", construct: stress, level: 1}
+    - {re: "driving/city[12]", construct: stress, level: 2}
+    - {re: rest_post_drive, construct: recovery}
+  primary: [stress]
+
+PPG-DaLiA:
+  unit: session
+  calib: {re: BASELINE}
+  conds:
+    - {re: "CYCLING|SOCCER|STAIRS|WALKING", construct: physical}
+    - {re: "DRIVING|WORKING|LUNCH", construct: other}
+  primary: []
+
+MAUS:
+  unit: session
+  fallback: participant
+  calib: {re: baseline}
+  conds:
+    - {re: "Trial [16]:0back", construct: load, level: 1}
+    - {re: "Trial [24]:2back", construct: load, level: 2}
+    - {re: "Trial [35]:3back", construct: load, level: 3}
+  primary: [load]
+
+ADABASE:
+  unit: session
+  calib: {re: "n-back/baseline/1"}
+  rest: [{re: "k-drive/baseline/1"}]
+  conds:
+    - {re: "n-back/test/[123]", construct: load, level: {from_label: "n-back/test/(\\d)"}}
+    - {re: "n-back/test/[456]", construct: load, level: {from_label: "n-back/test/(\\d)"}}
+    - {re: "k-drive/test/[123]", construct: load, level: {from_label: "k-drive/test/(\\d)"}}
+  primary: [load]
+  order_confound: "levels always ascending (KB)"
+
+CL-Drive:
+  unit: participant
+  calib: {re: baseline_level_1}
+  rest: [{re: "baseline_level_[2-9]"}]
+  conds:
+    - {re: "data_level_\\d", construct: load, level: {from_label: "data_level_(\\d)"}}
+  primary: [load]
+
+CLARE:
+  unit: participant
+  calib: {re: baseline_0}
+  rest: [{re: "baseline_[123]"}]
+  conds:
+    - {re: experiment_0, construct: load, level: {from_order: true}}
+    - {re: "experiment_[123]", construct: load, level: null}
+  primary: [load]
+  order_confound: "session 0 ascending complexity 1-9"
+
+CLAS:
+  unit: session
+  fallback: participant
+  short_baseline: true      # 60-s resting baseline (KB)
+  calib: {re: ".*", phase: baseline}
+  rest: [{re: Neutral}]
+  conds:
+    - {re: ".*", ct: math_problems, construct: load, level: null}
+    - {re: ".*", ct: logic_problems, construct: load, level: null}
+    - {re: ".*", ct: stroop, construct: stress, level: null}
+    - {re: ".*", ct: "affective_.*", construct: emotion}
+  primary: [load]
+
+UNIVERSE:
+  unit: session
+  fallback: participant
+  calib: {re: relaxation_video}
+  rest: [{re: eye_closing}]
+  conds:
+    - {re: "(stroop|sudoku|n_back|arithmetix)_easy", construct: load, level: 1}
+    - {re: "(stroop|sudoku|n_back|arithmetix)_hard", construct: load, level: 2}
+  primary: [load]
+
+DMDT_EXP1:
+  unit: session
+  calib: {re: baseline_audiobook}
+  conds:
+    - {re: manual_driving, construct: load, level: null}
+    - {re: audiobook_or_relaxation, construct: other}
+  primary: [load]
+
+DMDT_EXP2:
+  unit: session
+  calib: {re: baseline_monitoring}
+  conds:
+    - {re: driving_automated, construct: load, level: null}
+  primary: [load]
+
+DMDT_EXP3:
+  unit: session
+  calib: {re: Baseline}
+  conds:
+    - {re: "ST.*", ct: n_back_1, construct: load, level: 1}
+    - {re: "ST.*", ct: n_back_3, construct: load, level: 2}
+  primary: [load]
+
+DMDT_EXP4:
+  unit: session
+  calib: {re: baseline_monitoring}
+  conds:
+    - {re: "driving_scenario_[12]", construct: load, level: null}
+  primary: [load]
+
+DMDT_EXPTOR:
+  unit: session
+  calib: {re: baseline_monitoring}
+  conds:
+    - {re: "driving_lap_[123]", construct: load, level: null}
+  primary: [load]
+
+HPO-CLD:
+  unit: session
+  calib: {re: "PT[12]"}          # practice trials: no resting baseline exists (KB); grading-only corpus
+  conds:
+    - {re: "Low[123]", construct: load, level: 1}
+    - {re: "Med[123]", construct: load, level: 2}
+    - {re: "High[123]", construct: load, level: 3}
+  primary: [load]
+  no_rest: true
+
+WAUC_MULES:
+  unit: session
+  short_baseline: true      # 60-s resting baseline (KB)
+  calib: {re: ".*", phase: baseline_standstill, first_only: true}
+  rest: [{re: ".*", phase: baseline_standstill}]
+  conds:
+    - {re: "mw=0;pw=0", phase: task, construct: load, level: 1}
+    - {re: "mw=1;pw=0", phase: task, construct: load, level: 2}
+    - {re: "mw=0;pw=[12]", phase: task, construct: physical}
+    - {re: "mw=1;pw=[12]", phase: task, construct: physical}
+  primary: [load]
+
+SenseCobot:
+  unit: participant
+  calib: {re: "60 Sec Video(-[12])?"}
+  conds:
+    - {re: "Task (\\d)", construct: load, level: {from_label: "Task (\\d)"}}
+  primary: [load]
+  order_confound: "tasks in fixed ascending complexity"
+
+Simultaneous_CogPhysLoad:
+  unit: session
+  calib: {re: "FAROS_Marker/Rest"}
+  conds:
+    - {re: "FAROS_Marker/2-Back", construct: load, level: null}
+    - {re: "Manual/Walking|Manual/Running", construct: physical}
+  primary: [load]
+
+CASE:
+  unit: session
+  calib: {re: startVid}
+  rest: [{re: "bluVid|endVid"}]
+  conds:
+    - {re: "relaxed-[12]|boring-[12]", construct: emotion, level: 0}
+    - {re: "amusing-[12]", construct: emotion, level: 1}
+    - {re: "scary-[12]", construct: emotion, level: 2}
+  primary: []

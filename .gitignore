@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+.cache/
+examples/output/
+analysis/runs/
+analysis/reports/
+analysis/data/
+analysis/configs/harmonization/id_salt.txt

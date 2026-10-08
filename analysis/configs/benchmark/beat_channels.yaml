@@ -1,0 +1,55 @@
+# Cardiac channels turned into beat series (beats_v1). modality: ecg | ppg. site: chest | finger | wrist | ear/forehead.
+# <corpus>__eda: the EDA channel used by the optional EDA complement (polarity inferred label-free, see benchmark.load_eda).
+# acc: accelerometer channel(s) used as the motion covariate (same device where possible; VerBIO ECG uses the E4).
+# One lead per device (the lead-II-like one where several exist); both ECG and PPG where a corpus has both.
+WESAD:            [{ch: chest_ecg, modality: ecg, site: chest, acc: [chest_acc]}, {ch: wrist_bvp, modality: ppg, site: wrist, acc: [wrist_acc]}]
+WESAD__eda: chest_eda
+PPG-DaLiA:        [{ch: chest_ecg, modality: ecg, site: chest, acc: [chest_acc]}, {ch: wrist_bvp, modality: ppg, site: wrist, acc: [wrist_acc]}]
+PPG-DaLiA__eda: wrist_eda
+StressID:         [{ch: ecg, modality: ecg, site: chest}]
+StressID__eda: eda
+VerBIO:           [{ch: actiwave_ecg, modality: ecg, site: chest, acc: [e4_acc]}, {ch: e4_bvp, modality: ppg, site: wrist, acc: [e4_acc]}]
+VerBIO__eda: e4_eda
+Stress-Predict:   [{ch: bvp, modality: ppg, site: wrist, acc: [acc]}]
+Stress-Predict__eda: eda
+VitaStress:       [{ch: ppg2_green, modality: ppg, site: wrist, acc: [acc_primary]}]
+WDDFIS:           [{ch: e4_bvp, modality: ppg, site: wrist, acc: [e4_acc]}]
+WDDFIS__eda: e4_eda
+CLAS:             [{ch: ecg, modality: ecg, site: chest, acc: [acc]}, {ch: ppg, modality: ppg, site: finger, acc: [acc]}]
+CLAS__eda: eda
+UNIVERSE:         [{ch: e4_bvp, modality: ppg, site: wrist, acc: [e4_acc_x, e4_acc_y, e4_acc_z]}]
+UNIVERSE__eda: e4_eda
+K-EmoCon:         [{ch: e4_bvp, modality: ppg, site: wrist, acc: [e4_acc_x, e4_acc_y, e4_acc_z]}]
+K-EmoCon__eda: e4_eda
+SWELL:            [{ch: aux_a5, modality: ecg, site: chest}]
+SWELL__eda: aux_a2
+AffectiveROAD:    [{ch: e4l_bvp, modality: ppg, site: wrist, acc: [e4l_acc]}, {ch: e4r_bvp, modality: ppg, site: wrist, acc: [e4r_acc]}]
+AffectiveROAD__eda: e4l_eda
+MAUS:             [{ch: inf_ecg, modality: ecg, site: chest}, {ch: inf_ppg, modality: ppg, site: finger}, {ch: pixart_ppg, modality: ppg, site: wrist}]
+MAUS__eda: inf_gsr
+ADABASE:          [{ch: ecg_ii, modality: ecg, site: chest}, {ch: ppg, modality: ppg, site: finger}]
+ADABASE__eda: eda
+CL-Drive:         [{ch: ecg_ll_ra_cal, modality: ecg, site: chest}]
+CL-Drive__eda: eda_gsr_cnd_cal
+CLARE:            [{ch: ecg_ll_ra_cal, modality: ecg, site: chest}]
+CLARE__eda: eda_gsr_cnd_cal
+DMDT_EXP1:        [{ch: ecg, modality: ecg, site: chest}]
+DMDT_EXP1__eda: eda
+DMDT_EXP2:        [{ch: ecg, modality: ecg, site: chest}]
+DMDT_EXP2__eda: eda
+DMDT_EXP3:        [{ch: ecg, modality: ecg, site: chest}]
+DMDT_EXP3__eda: eda
+DMDT_EXP4:        [{ch: ecg, modality: ecg, site: chest}]
+DMDT_EXP4__eda: eda
+DMDT_EXPTOR:      [{ch: ecg, modality: ecg, site: chest}]
+DMDT_EXPTOR__eda: eda
+HPO-CLD:          [{ch: ppg_a1, modality: ppg, site: forehead_or_finger}]
+WAUC_MULES:       [{ch: bh3_ecg, modality: ecg, site: chest, acc: [bh3_acc]}, {ch: e4_bvp, modality: ppg, site: wrist, acc: [e4_acc]}]
+WAUC_MULES__eda: e4_eda
+SenseCobot:       [{ch: ecg_ll_ra, modality: ecg, site: chest, acc: [e4_acc_x, e4_acc_y, e4_acc_z]}, {ch: e4_bvp, modality: ppg, site: wrist, acc: [e4_acc_x, e4_acc_y, e4_acc_z]}]
+SenseCobot__eda: gsr_cnd_cal
+Simultaneous_CogPhysLoad: [{ch: ecg_faros_filtered, modality: ecg, site: chest, acc: [acc_faros_x, acc_faros_y, acc_faros_z]}, {ch: ppg_sot, modality: ppg, site: finger, acc: [acc_faros_x, acc_faros_y, acc_faros_z]}]
+CASE:             [{ch: ecg, modality: ecg, site: chest}, {ch: bvp, modality: ppg, site: finger}]
+CASE__eda: eda
+Dryad_5hqbzkh6f: [{ch: bvp, modality: ppg, site: wrist, acc: [acc_x, acc_y, acc_z]}]   # ambulatory nurses (free-living arm)
+Dryad_5hqbzkh6f__eda: eda

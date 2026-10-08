@@ -1,0 +1,13 @@
+# Python 3.12; versions used for the paper
+numpy==2.5.3
+scipy==1.18.1
+pandas==2.3.3
+pyarrow==25.0.1
+PyYAML==6.0.3
+neurokit2==0.2.13
+scikit-learn==1.9.1
+matplotlib==3.11.2
+joblib==1.6.0
+pillow
+pytest
+# Only for the neural network benchmark (scripts/iter12_nn.py --stage r1, r2): torch

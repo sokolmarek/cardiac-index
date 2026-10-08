@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the accompanying article."
+title: "Cardiac index"
+version: 0.1.0
+date-released: 2026-10-08
+type: software
+license: MIT
+repository-code: "https://github.com/sokolmarek/cardiac-index"
+authors:
+  - family-names: Sokol
+    given-names: Marek
+    affiliation: "Faculty of Biomedical Engineering, Czech Technical University in Prague"
+preferred-citation:
+  type: article
+  title: "Point process time rescaling with Riemannian geometry for a cardiac index of stress and cognitive load"
+  authors:
+    - family-names: Sokol
+      given-names: Marek
+    - family-names: Hejda
+      given-names: Jan
+    - family-names: Volf
+      given-names: Petr
+    - family-names: Kutílek
+      given-names: Patrik
+  year: 2026
+  notes: "Submitted"

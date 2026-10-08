@@ -1,0 +1,88 @@
+# Vendor composite / state-estimate series excluded from every benchmark-suite input panel and
+# from Tier W (Phase C exclusion list; ruling reports/m3/PHASE_B_RULINGS.md §VitaStress Q1, owner
+# console). Tier S still STORES these channels (released facts, kind=other, tier_kind=feature_only);
+# the circularity risk is a usage rule: a proprietary score that already encodes "stress"/"attention"
+# must not sit on the input side of a stress/arousal benchmark. Spec v1 §1 kind vocabulary line.
+version: 5
+frozen: 2026-09-24  # v5: PMData Fitbit sleep-score products ingested by A1_fitbit_extras and excluded from model inputs (KB §3/§4/§7)
+policy:
+  applies_to: [benchmark_suite_input_panels, tier_w_feature_tables, label_free_view_inputs]
+  does_not_apply_to: [tier_s_store, descriptive_reports, negative_controls_that_name_them_explicitly]
+  rule: >
+    Exclude any channel whose values are a vendor- or author-proprietary composite state estimate
+    (stress, attention, meditation, "wellness") rather than a measured or transparently derived
+    physiological quantity. Transparent derivations with a documented formula (HR/IBI from PPG,
+    posture angle from accelerometry, device-quality flags) stay eligible under their own kind.
+  amendment: >
+    Adding an entry is a console touch with a KB citation; removing one needs a ruling row in
+    reports/m3/PHASE_B_RULINGS.md. Adapters do not read this file; the store builder records its
+    sha256 in MANIFEST.json and the benchmark builder drops the listed channel_ids at panel time.
+entries:
+  - dataset_id: VitaStress
+    channel_id: emography_vendor_composite
+    released_name: stress_skin
+    why: Empatica emography stress composite, EDA-derived, unvalidated (docs/datasets/VitaStress.md §6 #15)
+  - dataset_id: K-EmoCon
+    channel_id: mindwave_attention
+    released_name: Attention
+    why: NeuroSky eSense proprietary attention index (0-100), no published algorithm (docs/datasets/K-EmoCon.md §3)
+  - dataset_id: K-EmoCon
+    channel_id: mindwave_meditation
+    released_name: Meditation
+    why: NeuroSky eSense proprietary meditation index (0-100), no published algorithm (docs/datasets/K-EmoCon.md §3)
+  - dataset_id: TILES-2018
+    channel_id: om_rms_stddev_ms
+    released_name: RMSStdDev_ms
+    why: OMsignal vendor HRV-like series, algorithm/window/cadence undocumented (docs/datasets/TILES-2018.md §3, §11 Q6); stored kind=other feature_only, never an HRV source (spec §1 vendor-1 Hz rule)
+  - dataset_id: TILES-2018
+    channel_id: om_sdnn_ms
+    released_name: SDNN_ms
+    why: as om_rms_stddev_ms
+  - dataset_id: TILES-2018
+    channel_id: om_rr0|om_rr1|om_rr2|om_rr3
+    released_name: RR0..RR3
+    why: OMsignal vendor RR-like columns, cadence and semantics NOT STATED (KB §11 Q6)
+  - dataset_id: TILES-2018
+    channel_id: om_intensity
+    released_name: Intensity
+    why: OMsignal proprietary activity-intensity score (KB §3; formula undocumented)
+  - dataset_id: TILES-2018
+    channel_id: om_sitting|om_supine|om_angle_from_vertical_rad
+    released_name: Sitting/Supine/AngleFromVertical
+    why: OMsignal posture inferences without a documented formula (KB §11 Q6) — the "posture angle from accelerometry" eligibility clause requires one (ruling PHASE_B_RULINGS §TILES-2018 Q6)
+  - dataset_id: SenseCobot
+    channel_id: affdex_anger|affdex_contempt|affdex_disgust|affdex_fear|affdex_joy|affdex_sadness|affdex_surprise|affdex_engagement|affdex_valence|affdex_confusion|affdex_ntrl|affdex_attention
+    released_name: Emotions_AFFDEX_Signals columns Anger..Attention (12 scores)
+    why: AFFDEX 2.0 / iMotions proprietary facial-expression classifier state estimates (0-100; docs/datasets/SenseCobot.md §3/§4a) — affect/attention scores, no published algorithm; stored kind=other role=behavioural feature_only in Tier S, never an input-panel or Tier W feature; `affdex_measurement_proportion` is a registration-quality metric (role device_quality) and stays eligible
+  - dataset_id: LifeSnaps
+    channel_id: fb_hrv_rmssd_ms
+    released_name: Heart_Rate_Variability_Details.rmssd
+    why: "Fitbit vendor 5-min HRV composite (proprietary beat detection/cleaning, window unspecified); stored feature_only, never an HRV source (spec §4 HRV-only-from-raw_waveform/derived_event rule; docs/datasets/LifeSnaps.md §3; PHASE_B_RULINGS §LifeSnaps R-b)"
+  - dataset_id: LifeSnaps
+    channel_id: fb_hrv_lf
+    released_name: Heart_Rate_Variability_Details.low_frequency
+    why: as fb_hrv_rmssd_ms
+  - dataset_id: LifeSnaps
+    channel_id: fb_hrv_hf
+    released_name: Heart_Rate_Variability_Details.high_frequency
+    why: as fb_hrv_rmssd_ms
+  - dataset_id: LifeSnaps
+    channel_id: fb_hrv_coverage
+    released_name: Heart_Rate_Variability_Details.coverage
+    why: vendor coverage fraction of the composite above (bookkeeping of fb_hrv_rmssd_ms, not a physiological quantity)
+  - dataset_id: PMData
+    channel_id: fb_sleep_score_overall|fb_sleep_score_composition|fb_sleep_score_revitalization|fb_sleep_score_duration|fb_sleep_score_deep_minutes|fb_sleep_score_resting_hr|fb_sleep_score_restlessness
+    released_name: sleep_score.csv fields
+    why: Fitbit proprietary nightly sleep score and its released component features; stored feature_only for release completeness by A1_fitbit_extras, never model inputs (docs/datasets/PMData.md §3/§4/§7)
+watch_list:  # corpora not yet adapted whose KBs name vendor composites; add on migration
+  - dataset_id: TILES-2018
+    expected: fitbit/daily-summary vendor table (RestingHeartRate, cardio zones, sleep-stage minutes) is declared a non-channel bookkeeping stream by the adapter (no channel_id); listed here as a watch item for any future context ticket
+  - dataset_id: Dryad_nurse
+    expected: none known; HR source_modality unknown (kept, not a composite)
+not_listed_on_purpose:
+  - dataset_id: Stress-Predict
+    channel_id: respr
+    why: authors' PPG->RR model output; a transparent derived respiratory-rate estimate, not a state score — eligible as kind=resp feature_only with its provenance note
+  - dataset_id: VitaStress
+    channel_id: emography_cz|pcz|pczt|czh|cc
+    why: emography EDA decomposition components (documented tonic/phasic-style outputs), not a state score; kept feature_only
