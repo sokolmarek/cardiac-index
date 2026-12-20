@@ -1,11 +1,12 @@
 # Cardiac index of stress and cognitive load
 
-Code for the paper **Point process time rescaling with Riemannian geometry for a cardiac index of stress and
-cognitive load** (Sokol, Hejda, Volf and Kutílek, 2026, submitted).
+Code for **Point process time rescaling with Riemannian geometry for a cardiac index of stress and cognitive load** (Sokol, Hejda and Kutílek, submitted).
 
-The index scores how far a person's heartbeat has moved away from their own rest. It needs only beat times
-(ECG R peaks, PPG pulses or device inter-beat intervals) and a short resting segment, with no training and no labels.
-It combines three components:
+This index measures how a person's beat timing changes from rest during stress and cognitive load tasks.
+It takes ECG R peaks, PPG pulse times or inter-beat intervals and a designated resting segment
+from the same session. Personal calibration requires no task labels.
+
+The index combines three components.
 
 - **K**, the Kolmogorov–Smirnov misfit of the person's resting inverse Gaussian point process model after time rescaling,
 - **S**, the same misfit with its sign (positive for faster beats than at rest),
@@ -69,11 +70,33 @@ exercise, breathing changes or illness can also raise it.
 beat-by-beat benchmark against heart rate and HRV, and the supplementary analyses. The datasets are public and
 are not redistributed here.
 
+### Interpreting the benchmark
+
+The revised manuscript compares task periods with held-out rest. We average AUROCs within each
+session, then across sessions in a dataset and finally across datasets with equal weight. The fixed index was selected after examining the 18 benchmark datasets.
+The 120-second minimum protocol baseline was also chosen after the initial analysis.
+
+| Comparison | 30 s | 60 s |
+|---|---:|---:|
+| Fixed index, cognitive load versus rest | 0.708 | 0.742 |
+| Fixed index, acute stress versus rest | 0.875 | 0.911 |
+| Nested selection among 66 formulas, cognitive load versus rest | 0.686 | 0.745 |
+| Four-feature HRV norm on the same candidate windows, cognitive load versus rest | 0.686 | 0.719 |
+
+The first two rows use windows shared with ten comparators. The last two use a stricter set of
+windows shared by the candidate formulas. They evaluate the selection procedure and its comparator.
+The differences between these sets of rows cannot be attributed to selection alone.
+
+At 30 seconds, 332 of 434 represented stress sessions supported the common-window comparison.
+A missing score gives no information about stress level. Including the shorter-baseline protocols
+reduced the stress AUROC to 0.801, below heart rate change (0.856). Independent evaluation is still needed.
+See the [sensitivity analyses](analysis/README.md#sensitivity-analyses) for replication commands.
+
 ## Citation
 
 ```bibtex
 @unpublished{sokol2026cardiac,
-  author = {Sokol, Marek and Hejda, Jan and Volf, Petr and Kut{\'i}lek, Patrik},
+  author = {Sokol, Marek and Hejda, Jan and Kut{\'i}lek, Patrik},
   title  = {Point process time rescaling with {R}iemannian geometry for a cardiac index of stress and cognitive load},
   year   = {2026},
   note   = {Submitted}

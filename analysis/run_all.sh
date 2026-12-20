@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Every analysis of the paper, from the saved beat streams (see README.md for the steps before this one).
+# Main benchmark and revision checks, starting from saved beat streams (see README.md).
 # Outputs go to runs/ and reports/ next to this file.
 #
-#     bash run_all.sh            # everything (several hours); logs in $RUNS/logs/
-#     bash run_all.sh numbers    # only the last stage (every number quoted in the paper)
+#     bash run_all.sh            # main benchmark (several hours); logs in $RUNS/logs/
+#     bash run_all.sh numbers    # refresh the main benchmark summary
+#     bash run_all.sh revision   # manuscript sensitivity checks after the main benchmark
 set -euo pipefail
 cd "$(dirname "$0")"
 RUNS=runs
@@ -89,6 +90,13 @@ numbers() {
 
 case "${1:-all}" in
     numbers) numbers ;;
+    revision)
+        run revision_audit "$PY" scripts/revision_audit.py
+        for w in 10 15 30 60 90 120; do
+            run "revision_nested_$w" "$PY" scripts/revision_nested.py "$w"
+        done
+        run revision_rates "$PY" scripts/revision_rates.py "$RUNS"
+        ;;
     all)
         windows & pw=$!
         baselines & pb=$!

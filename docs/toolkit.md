@@ -9,7 +9,10 @@ population constants. The [README](../README.md) has the overview and a quick st
 For a NumPy waveform, use `analyze(ecg, fs=700, modality="ecg", rest=(0, 180))`.
 `detect_beats(ecg, 700)` returns a `BeatSeries` with `.t` and `.run_id`. Passing that object to
 `analyze` preserves signal gaps. All rest and annotation times are in seconds, regardless of input units.
-Default rest is the first 180 seconds, truncated to the recording length. At least 60 seconds is required.
+Default rest is the first 180 seconds, truncated to the recording length. The software requires at least 60 seconds.
+That minimum only determines whether a fit can be attempted. It does not establish that one minute is reliable.
+Check the segment for rest, signal quality and movement before interpreting results. Reacquire a clean reference
+if the baseline is absent or outdated. The default start time does not identify rest automatically.
 
 The CLI reads CSV, `.npy`, EDF and local WFDB records:
 
@@ -94,7 +97,8 @@ valid closed intervals cover less than 70% of trailing `min(tau,30)` seconds, or
 completed its first tau seconds. Coverage clips intervals at the trailing boundary.
 
 Smoothing is a causal EMA of each 1 Hz component **K, D and S**, before calibration centering and fusion.
-It defaults to 20 seconds. The index is not smoothed again.
+It defaults to 20 seconds. An ideal step at the input of this filter reaches half its final
+amplitude after about 14 seconds. Brief excursions may never cross a threshold. The index is not smoothed again.
 `smooth=0` disables it. NaNs hold the filter state and remain NaN, with a reset after more than five
 missing seconds. Population online constants assume 20-second component smoothing. Other smoothing
 choices use that same mapping, so their nominal resting band frequencies are approximate.
@@ -115,6 +119,9 @@ eligible groups of unit, channel and fold with at least four finite resting obse
 The CDF gives equal weight to each dataset, each person within that dataset, and each observation within
 that person. The first cardiac channel in each dataset table is used, as in the paper.
 All eligible datasets contribute to the deployment constants. No dataset family is withheld for new users.
+The published reference pool includes neutral desk work (SWELL) and practice (HPO-CLD) where available.
+These periods can differ from quiet rest. The sensitivity analysis excluding both sources does not change
+the shipped constants. Band frequencies depend on how the reference and evaluation periods are chosen.
 
 The window spreads equal the constants of Supplementary Table S2 computed from all eligible datasets.
 Continuous spreads and resting references follow the paper's online procedure with no dataset family withheld.

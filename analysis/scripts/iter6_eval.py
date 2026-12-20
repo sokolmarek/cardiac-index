@@ -1,10 +1,10 @@
 """Iteration 6: evaluate candidate closed-form indices against HR and HRV scores at every window length.
 
 Same protocol as the manuscript (`paper_numbers.unit_rows`): headline corpora, primary construct vs held-out rest,
-per-unit AUROC averaged over folds, every score on the joint window mask, leave-one-dataset-out scale constants.
-Adds a leave-one-family-out *selection* estimate: for each held-out corpus the candidate with the best mean of the
-two construct means on the corpora outside its family is chosen, and its held-out AUROC is recorded (honest estimate
-of the search itself).
+per-unit AUROC averaged over folds, every score on the joint window mask, family-excluded scale constants.
+The historical ranking chooses a formula from the two construct means outside the target family.
+The target family could still contribute reference data to the inner scales. For the revised
+nested analysis, use revision_nested.py to exclude both the inner and outer families.
 
     python scripts/iter6_eval.py --windows 10 30 60 --cands S1 Sr2 ... [--boot]
 """

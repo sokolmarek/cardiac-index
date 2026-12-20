@@ -69,5 +69,44 @@ The supplementary analyses run separately, after `run_all.sh`, and write their o
 | `iter12_ml.py`, `iter12_nn_extract.py`, `iter12_nn.py`, `iter12_fix.py`, `iter12_fix_report.py` | supervised classifiers and neural networks |
 | `export_toolkit_constants.py` | population constants of the package (`../src/cardiac_index/data/population.json`) |
 
-Each script documents its arguments and outputs in its docstring. Evaluation is leave-one-dataset-out:
-population constants that score a dataset never use that dataset or its family, and persons are never split across folds.
+The main benchmark excludes the target family from its population constants. Each evaluated person still
+provides a calibration reference. Split-half runs exchange calibration and withheld rest from the same
+session and share task windows.
+
+## Sensitivity analyses
+
+Run the revised manuscript checks from `analysis/` after the main benchmark has created
+`runs/benchmark/paper3/`, `runs/stream_beats/` and `runs/iter7/`. Install the standalone package
+in the analysis environment for the WESAD waveform check. This step also needs the harmonized WESAD signals.
+
+```bash
+python -m pip install ..
+bash run_all.sh revision
+```
+
+This stage writes local summaries under `revision/` and logs under `runs/logs/`.
+It uses the original index and leaves the package constants and input tables unchanged.
+
+| Script | Local outputs | What to check in the revised manuscript |
+|---|---|---|
+| [revision_nested.py](scripts/revision_nested.py) | `nested{W}.json` for 10, 15, 30, 60, 90 and 120 s | Table 3, formula selection and the matched HRV comparators |
+| [revision_audit.py](scripts/revision_audit.py) | `coverage.json`, `folds.json`, `stressid.json`, `bands30.json`, `bands60.json` | Coverage, calibration halves, the short baseline and reference composition |
+| [revision_rates.py](scripts/revision_rates.py) | `rates.json` | Agreement after waveform resampling |
+
+* The coverage audit counts scheduled windows within stored channel spans, including failures at the
+  70% coverage gate. Each fold contributes its own scheduled windows. The unit denominator counts sessions
+  with at least one retained task or rest window. The split-half comparison requires estimable AUROCs in both runs.
+* The StressID analysis compares each session's task and Relax medians with its own calibration median.
+  The band audit removes SWELL and HPO-CLD from both spread estimation and the weighted reference, rescaling
+  the stored components in the target frame. It reports withheld baseline halves separately from all rest blocks.
+* The nested screen freezes the original 66 formulas and their tie order. Inner scaling excludes both
+  inner and outer families. Each outer winner maximises the mean of the two training construct means.
+  The original ranking and fixed formula are also recomputed on the candidate mask. Earlier design choices
+  and protocol inclusion were informed by the whole collection.
+* The waveform check repeats beat detection and calibration after antialiased resampling of WESAD.
+  It uses toolkit constants including WESAD for a paired technical comparison. It is not a new holdout.
+
+For example, compare `means.load.nested` and `means.load.H_dep4` in `nested30.json`.
+Both round to 0.686. In `nested60.json` they round to 0.745 and 0.719, respectively.
+The fixed index on these candidate windows is stored under `rs|stouffer:K+D+S`.
+The main benchmark uses a different set of windows for its eleven-score comparison.

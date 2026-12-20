@@ -9,5 +9,7 @@ dist/
 examples/output/
 analysis/runs/
 analysis/reports/
+analysis/revision/
+analysis/sensitivity/
 analysis/data/
 analysis/configs/harmonization/id_salt.txt
