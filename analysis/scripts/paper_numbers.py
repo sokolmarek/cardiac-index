@@ -376,8 +376,9 @@ def a_devices():
     NUM["devices"] = {}
     for W in WS:
         p = unit_rows(TAG, W, names, first_channel=False)
-        per = p.groupby(["corpus", "construct", "modality", "site", "channel"])[names].mean().reset_index()
-        per["units"] = p.groupby(["corpus", "construct", "modality", "site", "channel"]).size().to_numpy()
+        by_channel = p.groupby(["corpus", "construct", "modality", "site", "channel"])
+        # A session with just one retained class is represented but has no AUROC.
+        per = by_channel[names].mean().join(by_channel.I.agg(units="size", scorable="count")).reset_index()
         multi = per[per.corpus.isin(per.groupby("corpus").channel.nunique().loc[lambda s: s > 1].index)]
         # one PPG-minus-ECG difference per person-session: only when every score is defined on the ECG channel and
         # on the PPG channel(s); several PPG channels of one person are averaged (the person is the cluster)

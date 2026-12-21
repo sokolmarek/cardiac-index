@@ -1,6 +1,6 @@
 # Cardiac index of stress and cognitive load
 
-Code for **Point process time rescaling with Riemannian geometry for a cardiac index of stress and cognitive load** (Sokol, Hejda and Kutílek, submitted).
+Code for **Point process time rescaling with Riemannian geometry for a cardiac index of stress and cognitive load** (Sokol, Hejda, Volf and Kutílek, submitted).
 
 This index measures how a person's beat timing changes from rest during stress and cognitive load tasks.
 It takes ECG R peaks, PPG pulse times or inter-beat intervals and a designated resting segment
@@ -96,7 +96,7 @@ See the [sensitivity analyses](analysis/README.md#sensitivity-analyses) for repl
 
 ```bibtex
 @unpublished{sokol2026cardiac,
-  author = {Sokol, Marek and Hejda, Jan and Kut{\'i}lek, Patrik},
+  author = {Sokol, Marek and Hejda, Jan and Volf, Petr and Kut{\'i}lek, Patrik},
   title  = {Point process time rescaling with {R}iemannian geometry for a cardiac index of stress and cognitive load},
   year   = {2026},
   note   = {Submitted}
