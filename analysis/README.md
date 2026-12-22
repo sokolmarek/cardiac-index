@@ -10,6 +10,7 @@ src/cardiac_index/   research implementation: beat extraction, point process, Ri
 src/data/            readers of the harmonized data layout
 configs/             beat channels and conditions per dataset, excluded vendor channels
 scripts/             one script per analysis (run from this folder)
+external/            external evaluation: description and aggregate results
 run_all.sh           the analyses of the paper in their order
 tests/               tests of the research code
 ```
@@ -27,7 +28,7 @@ The neural network benchmark (`scripts/iter12_nn.py --stage r1, r2`) also needs 
 
 ## Data
 
-All datasets are public and must be obtained from their original sources. The scripts read them from a
+The datasets are available publicly or on request and must be obtained from their original sources. The scripts read them from a
 harmonized layout under `data/` in this folder, produced by a separate harmonization step that is not part of this
 repository:
 
@@ -72,6 +73,23 @@ The supplementary analyses run separately, after `run_all.sh`, and write their o
 The main benchmark excludes the target family from its population constants. Each evaluated person still
 provides a calibration reference. Split-half runs exchange calibration and withheld rest from the same
 session and share task windows.
+
+## External evaluation
+
+[`external/README.md`](external/README.md) describes the data layout and the results. After the main benchmark has created
+`runs/benchmark/paper3/` and `runs/stream_beats/`:
+
+```bash
+python -m pip install ..
+WORKERS=8 bash run_all.sh external
+```
+
+| Script | Content |
+|---|---|
+| `iter18_prototype.py` | the extended index I+ as evaluated (called J in the code) |
+| `ext_validation.py` | beat detection, resting references, windows and scores, with a self-test against the benchmark |
+| `ext_report.py` | AUROCs, paired differences, difficulty, recovery and false alarms at rest |
+| `ext_posthoc.py` | post hoc removal of single terms and the random forest trained on the development datasets |
 
 ## Sensitivity analyses
 

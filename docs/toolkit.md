@@ -64,6 +64,21 @@ Block summaries use the displayed online index, with mean index, median score, t
 direction and the onset of the first High episode lasting ten consecutive seconds. Time in bands counts
 1 Hz samples. Missing seconds interrupt a High episode and remain visible as unscored time.
 
+## Extended index
+
+`extended_index(intervals, ref, window=60)` returns one row per window with `t0, t1, I, I+`, the changes from rest
+`d_hr` (beats/min), `d_change`, `d_reversal` and `d_pattern`, coverage and beat counts. The default step is half the window.
+
+`I+` adds to `I` the distance of six-beat patterns from the person's resting patterns, the change in the fraction of
+beat-to-beat changes that reverse direction and the change in heart rate. Large values are attenuated when the changes
+resemble exertion. Its terms and constants were chosen on the 18 development datasets without regression and then tested
+unchanged on one independent dataset of mental arithmetic with ECG.
+
+It accepts only the two window lengths tested there, 30 and 60 s. It has its own scale, so the 0–100 score and bands do
+not apply. Windows that overlap the calibration rest have no `I+`, because they would be compared with their own patterns.
+`patterns` is False when a window or the reference has fewer than 12 complete patterns. The pattern term is then zero.
+`I+` did not follow task difficulty and does not identify the cause of a change. The CLI and the report show `I` only.
+
 ## Calibration and timing
 
 Rest sets the renewal IG mean and shape, and the interval mean and SD with `ddof=0`.
@@ -163,6 +178,7 @@ baseline label 1 for calibration, and annotates labels 1–4. Its output is `exa
 Tests cover the formulas, affine invariance, calibration boundaries, causality, elapsed-time decay,
 integer-second gaps, warm-up, coverage, smoothing, scoring, CLI and report output.
 End-to-end online parity covers later and drifting rest, smooth=0 and smooth=20, and long invalid intervals.
+`tests/test_extended.py` compares `I+` with the research formula used in the external evaluation.
 `tests/research_parity.py` compares the package with the research implementation in `analysis/`
 (or the copy set in `CARDIAC_INDEX_RESEARCH_REPO`). K and S match directly. D matches when rest starts
 at the recording start. With later rest, removing legacy reach-back changes the first calibration embeddings

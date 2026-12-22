@@ -16,16 +16,21 @@ Each component is centred on the person's rest and divided by its spread during 
 `I = (K~ + D~ + S~) / sqrt(3)`, and a 0–100 score with Low, Medium and High bands tells how rare such a value is
 during rest. The index can be computed over windows of 10 to 120 s or updated beat by beat.
 
+An **extended index I+** for 30 and 60 s windows also compares six-beat patterns, reversals of beat-to-beat change and
+heart rate with the person's rest. Both indices were tested unchanged on
+[independent data](#external-evaluation).
+
 ![Overview report for WESAD participant S5, chest ECG](docs/overview.png)
 
 ## Repository
 
 ```
-src/cardiac_index/   installable package (index, scores, CLI, reports, population constants)
+src/cardiac_index/   installable package (index, extended index, scores, CLI, reports, population constants)
 tests/               package tests
 examples/            synthetic demo and a WESAD example
 docs/                toolkit reference
 analysis/            research code of the paper (beat extraction, benchmark, all analyses)
+analysis/external/   external evaluation: description and aggregate results
 ```
 
 ## Installation
@@ -53,6 +58,15 @@ print(windows[["t0", "I", "score", "band", "direction"]].head())
 make_report(analyze(intervals, rest=(0, 180), window=30, tau=30), "output")
 ```
 
+The extended index uses the same reference. It has its own scale, without a 0–100 score or bands.
+
+```python
+from cardiac_index import extended_index
+
+extended = extended_index(intervals, ref, window=60)           # 30 or 60 s
+print(extended[["t0", "I", "I+", "d_hr", "d_reversal", "d_pattern"]].tail())
+```
+
 From the command line, with an ECG waveform or a file of beat times:
 
 ```bash
@@ -67,10 +81,29 @@ exercise, breathing changes or illness can also raise it.
 ## Reproducing the paper
 
 [`analysis/`](analysis/README.md) holds the code of every analysis in the paper: beat extraction, the window and
-beat-by-beat benchmark against heart rate and HRV, and the supplementary analyses. The datasets are public and
-are not redistributed here.
+beat-by-beat benchmark against heart rate and HRV, the external evaluation and the supplementary analyses. The datasets
+are available publicly or on request from their providers and are not redistributed here.
 
-### Interpreting the benchmark
+### External evaluation
+
+The formulas and constants were frozen and an internal analysis plan was written before any beat of the external data was
+detected. The plan was not publicly registered. The table gives the mean AUROC over participants for mental arithmetic
+against withheld rest in [ECG recordings of 65 people](https://doi.org/10.17632/s87jk3p5ws.1), at 60 s.
+
+| Score | Cognitive load (47 people) | Acute stress (53 people) |
+|---|---:|---:|
+| Extended index I+ | 0.906 | 0.912 |
+| Index I | 0.851 | 0.855 |
+| Heart rate change | 0.887 | 0.804 |
+| Four-feature HRV norm | 0.728 | 0.799 |
+
+I+ was more accurate than I in both sessions and more accurate than heart rate change under stress. Under cognitive load
+its lead over heart rate change was not established, and heart rate change was more accurate than I. I+ did not follow
+task difficulty. In 1107 healthy adults lying at rest, 8.4% of 60 s windows reached Medium or High (nominal 10%).
+Confidence intervals, 30 s results, post hoc analyses and limits are in
+[analysis/external](analysis/external/README.md).
+
+### Interpreting the development benchmark
 
 The revised manuscript compares task periods with held-out rest. We average AUROCs within each
 session, then across sessions in a dataset and finally across datasets with equal weight. The fixed index was selected after examining the 18 benchmark datasets.
@@ -89,7 +122,8 @@ The differences between these sets of rows cannot be attributed to selection alo
 
 At 30 seconds, 332 of 434 represented stress sessions supported the common-window comparison.
 A missing score gives no information about stress level. Including the shorter-baseline protocols
-reduced the stress AUROC to 0.801, below heart rate change (0.856). Independent evaluation is still needed.
+reduced the stress AUROC to 0.801, below heart rate change (0.856). I+ was tuned on the same 18 datasets, so its
+development results are optimistic and are not listed here.
 See the [sensitivity analyses](analysis/README.md#sensitivity-analyses) for replication commands.
 
 ## Citation

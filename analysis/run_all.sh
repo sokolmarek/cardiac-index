@@ -5,6 +5,7 @@
 #     bash run_all.sh            # main benchmark (several hours); logs in $RUNS/logs/
 #     bash run_all.sh numbers    # refresh the main benchmark summary
 #     bash run_all.sh revision   # manuscript sensitivity checks after the main benchmark
+#     bash run_all.sh external   # external evaluation after the main benchmark (see external/README.md)
 set -euo pipefail
 cd "$(dirname "$0")"
 RUNS=runs
@@ -88,8 +89,30 @@ numbers() {
     run numbers $PY scripts/paper_numbers.py
 }
 
+external() {
+    run ext_development $PY scripts/ext_validation.py development
+    run ext_selftest $PY scripts/ext_validation.py selftest
+    run ext_thresholds $PY scripts/ext_report.py thresholds
+    for d in MIST AutonomicAging; do
+        run "ext_beats_$d" $PY scripts/ext_validation.py beats "$d"
+        run "ext_windows_$d" $PY scripts/ext_validation.py windows "$d"
+        run "ext_report_$d" $PY scripts/ext_report.py "$d"
+    done
+    for w in 30 60; do
+        run "ext_posthoc_$w" $PY scripts/ext_posthoc.py "$w"
+    done
+    # post hoc: bridge the gaps left by invalid samples
+    mkdir -p runs/external_bridged
+    cp runs/external/thresholds.json runs/external_bridged/
+    export EXT_ROOT=runs/external_bridged EXT_BRIDGE=1
+    run ext_bridged_beats $PY scripts/ext_validation.py beats MIST
+    run ext_bridged_windows $PY scripts/ext_validation.py windows MIST
+    run ext_bridged_report $PY scripts/ext_report.py MIST
+}
+
 case "${1:-all}" in
     numbers) numbers ;;
+    external) external ;;
     revision)
         run revision_audit "$PY" scripts/revision_audit.py
         for w in 10 15 30 60 90 120; do
